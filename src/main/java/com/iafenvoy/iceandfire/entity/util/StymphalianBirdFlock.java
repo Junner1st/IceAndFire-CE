@@ -90,8 +90,9 @@ public class StymphalianBirdFlock {
 
     public void setTarget(BlockPos target) {
         this.leaderTarget = target;
-        for (StymphalianBirdEntity bird : this.members)
-            if (!this.isLeader(bird))
+        // Target selection can call getLeader(), which prunes members in update().
+        for (StymphalianBirdEntity bird : new ArrayList<>(this.members))
+            if (bird.flock == this && bird.isAlive() && !bird.isRemoved() && !this.isLeader(bird))
                 bird.airTarget = StymphalianBirdAIAirTargetGoal.getNearbyAirTarget(bird);
     }
 
